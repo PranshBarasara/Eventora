@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+target/
+.mvn/timing.properties
+*.log
+.env
+.env.local
+.env.*.local
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+coverage/
+playwright-report/
+test-results/

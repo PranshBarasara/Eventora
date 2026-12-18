@@ -1,0 +1,150 @@
+{
+  "realm": "eventora",
+  "enabled": true,
+  "displayName": "EVENTORA",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "CUSTOMER",
+        "description": "Public customer role"
+      },
+      {
+        "name": "ORGANIZER",
+        "description": "Event organizer owner role"
+      },
+      {
+        "name": "ORGANIZER_EMPLOYEE",
+        "description": "Event organizer employee role"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Platform administrator role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "eventora-frontend",
+      "name": "EVENTORA Web Application",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:5174/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ]
+    },
+    {
+      "clientId": "eventora-backend",
+      "name": "EVENTORA Backend API",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "organizer@eventora.local",
+      "email": "organizer@eventora.local",
+      "firstName": "Olivia",
+      "lastName": "Organizer",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Organizer123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ORGANIZER"
+      ]
+    },
+    {
+      "username": "employee@eventora.local",
+      "email": "employee@eventora.local",
+      "firstName": "Evan",
+      "lastName": "Employee",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Employee123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ORGANIZER_EMPLOYEE"
+      ]
+    },
+    {
+      "username": "admin@eventora.local",
+      "email": "admin@eventora.local",
+      "firstName": "Alex",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Admin123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "customer@eventora.local",
+      "email": "customer@eventora.local",
+      "firstName": "Clara",
+      "lastName": "Customer",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Customer123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ]
+    }
+  ]
+}
