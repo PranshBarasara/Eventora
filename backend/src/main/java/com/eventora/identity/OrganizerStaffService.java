@@ -4,6 +4,7 @@ import com.eventora.common.BusinessException;
 import com.eventora.common.ForbiddenOperationException;
 import com.eventora.common.ResourceNotFoundException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +20,7 @@ public class OrganizerStaffService {
     private final RoleRepository roleRepository;
     private final OrganizerStaffRepository organizerStaffRepository;
     private final IdentityService identityService;
+    private final KeycloakAdminService keycloakAdminService;
     private final ObjectMapper objectMapper;
     private final int maxActiveEmployees;
 
@@ -27,6 +29,7 @@ public class OrganizerStaffService {
             RoleRepository roleRepository,
             OrganizerStaffRepository organizerStaffRepository,
             IdentityService identityService,
+            KeycloakAdminService keycloakAdminService,
             ObjectMapper objectMapper,
             @Value("${app.identity.max-active-employees-per-organizer:3}") int maxActiveEmployees
     ) {
@@ -34,6 +37,7 @@ public class OrganizerStaffService {
         this.roleRepository = roleRepository;
         this.organizerStaffRepository = organizerStaffRepository;
         this.identityService = identityService;
+        this.keycloakAdminService = keycloakAdminService;
         this.objectMapper = objectMapper;
         this.maxActiveEmployees = maxActiveEmployees;
     }
@@ -60,18 +64,38 @@ public class OrganizerStaffService {
             );
         }
 
-        if (request.oidcSubject().equals(organizer.getOidcSubject())) {
+        String cleanEmail = request.email().trim();
+        String cleanName = request.fullName().trim();
+
+        if (cleanEmail.equalsIgnoreCase(organizer.getEmail())) {
             throw new BusinessException("Organizer cannot add themselves as an employee", HttpStatus.BAD_REQUEST);
         }
 
-        User employee = userRepository.findByOidcSubject(request.oidcSubject())
+        String resolvedSubject;
+        if (request.oidcSubject() != null && !request.oidcSubject().isBlank()) {
+            resolvedSubject = request.oidcSubject().trim();
+        } else if (request.password() != null && !request.password().isBlank()) {
+            resolvedSubject = keycloakAdminService.provisionEmployeeUser(cleanEmail, cleanName, request.password());
+        } else {
+            resolvedSubject = "pending:" + UUID.randomUUID();
+        }
+
+        if (resolvedSubject.equals(organizer.getOidcSubject())) {
+            throw new BusinessException("Organizer cannot add themselves as an employee", HttpStatus.BAD_REQUEST);
+        }
+
+        User employee = userRepository.findByOidcSubject(resolvedSubject)
+                .or(() -> userRepository.findByEmailIgnoreCase(cleanEmail))
                 .orElseGet(() -> new User(
                         UUID.randomUUID(),
-                        request.oidcSubject(),
-                        request.email(),
-                        request.fullName(),
+                        resolvedSubject,
+                        cleanEmail,
+                        cleanName,
                         UserStatus.ACTIVE
                 ));
+        if (!resolvedSubject.startsWith("pending:")) {
+            employee.setOidcSubject(resolvedSubject);
+        }
 
         organizerStaffRepository.findByEmployeeId(employee.getId()).ifPresent(existing -> {
             if (!existing.getOrganizer().getId().equals(organizer.getId())) {
@@ -99,9 +123,61 @@ public class OrganizerStaffService {
                 permissionsJson,
                 organizer.getId()
         );
+        staff.setInvitationSentAt(Instant.now());
+        staff.setInvitationCount(1);
         staff = organizerStaffRepository.save(staff);
 
         return toResponse(staff);
+    }
+
+    @Transactional
+    public OrganizerEmployeeResponse updateEmployee(
+            User organizer,
+            UUID staffId,
+            UpdateEmployeeRequest request
+    ) {
+        if (request.permissions().contains(StaffPermission.MANAGE_EVENT_CONFIG)) {
+            throw new ForbiddenOperationException("Employees cannot be granted organizer-owner configuration permissions");
+        }
+
+        OrganizerStaff staff = organizerStaffRepository.findByIdAndOrganizerId(staffId, organizer.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee record not found for organizer"));
+
+        User employee = staff.getEmployee();
+        employee.setEmail(request.email().trim());
+        employee.setFullName(request.fullName().trim());
+        userRepository.save(employee);
+
+        List<String> permissionNames = request.permissions().stream().map(Enum::name).sorted().toList();
+        staff.setPermissions(serializePermissions(permissionNames));
+        staff.setUpdatedBy(organizer.getId());
+        return toResponse(organizerStaffRepository.save(staff));
+    }
+
+    @Transactional
+    public OrganizerEmployeeResponse deactivateEmployee(User organizer, UUID staffId) {
+        OrganizerStaff staff = organizerStaffRepository.findByIdAndOrganizerId(staffId, organizer.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee record not found for organizer"));
+
+        staff.setStatus(StaffStatus.INACTIVE);
+        staff.setUpdatedBy(organizer.getId());
+        keycloakAdminService.setUserEnabled(staff.getEmployee().getOidcSubject(), false);
+        return toResponse(organizerStaffRepository.save(staff));
+    }
+
+    @Transactional
+    public OrganizerEmployeeResponse resendInvite(User organizer, UUID staffId) {
+        OrganizerStaff staff = organizerStaffRepository.findByIdAndOrganizerId(staffId, organizer.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee record not found for organizer"));
+
+        if (staff.getStatus() == StaffStatus.REVOKED) {
+            throw new BusinessException("Cannot invite a revoked employee", HttpStatus.CONFLICT);
+        }
+
+        staff.setInvitationSentAt(Instant.now());
+        staff.setInvitationCount(staff.getInvitationCount() + 1);
+        staff.setUpdatedBy(organizer.getId());
+        return toResponse(organizerStaffRepository.save(staff));
     }
 
     @Transactional
@@ -125,6 +201,10 @@ public class OrganizerStaffService {
 
         staff.setStatus(request.status());
         staff.setUpdatedBy(organizer.getId());
+        keycloakAdminService.setUserEnabled(
+                staff.getEmployee().getOidcSubject(),
+                request.status() == StaffStatus.ACTIVE
+        );
         staff = organizerStaffRepository.save(staff);
         return toResponse(staff);
     }
@@ -152,6 +232,8 @@ public class OrganizerStaffService {
                 staff.getEmployee().getFullName(),
                 staff.getStatus(),
                 identityService.parsePermissions(staff.getPermissions()),
+                staff.getInvitationSentAt(),
+                staff.getInvitationCount(),
                 staff.getCreatedAt(),
                 staff.getUpdatedAt()
         );

@@ -85,6 +85,10 @@ public class User {
         return oidcSubject;
     }
 
+    public void setOidcSubject(String oidcSubject) {
+        this.oidcSubject = oidcSubject;
+    }
+
     public String getEmail() {
         return email;
     }

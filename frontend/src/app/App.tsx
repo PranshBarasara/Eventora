@@ -4,6 +4,10 @@ import { AuthProvider } from "../features/auth/AuthContext";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 import { OrganizerDashboardPage } from "../pages/organizer/OrganizerDashboardPage";
+import { OrganizerDocumentsPage } from "../pages/organizer/OrganizerDocumentsPage";
+import { OrganizerOnboardingPage } from "../pages/organizer/OrganizerOnboardingPage";
+import { OrganizerProfilePage } from "../pages/organizer/OrganizerProfilePage";
+import { OrganizerTeamPage } from "../pages/organizer/OrganizerTeamPage";
 import { AccessDeniedPage } from "../pages/public/AccessDeniedPage";
 import { AuthCallbackPage } from "../pages/public/AuthCallbackPage";
 import { HomePage } from "../pages/public/HomePage";
@@ -23,6 +27,13 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "ORGANIZER_EMPLOYEE"]} />}>
         <Route path="/organizer" element={<OrganizerDashboardPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
+        <Route path="/organizer/onboarding" element={<OrganizerOnboardingPage />} />
+        <Route path="/organizer/profile" element={<OrganizerProfilePage />} />
+        <Route path="/organizer/documents" element={<OrganizerDocumentsPage />} />
+        <Route path="/organizer/team" element={<OrganizerTeamPage />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

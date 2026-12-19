@@ -48,6 +48,12 @@ public class OrganizerStaff {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "invitation_sent_at")
+    private Instant invitationSentAt;
+
+    @Column(name = "invitation_count", nullable = false)
+    private int invitationCount;
+
     protected OrganizerStaff() {
     }
 
@@ -129,5 +135,21 @@ public class OrganizerStaff {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Instant getInvitationSentAt() {
+        return invitationSentAt;
+    }
+
+    public void setInvitationSentAt(Instant invitationSentAt) {
+        this.invitationSentAt = invitationSentAt;
+    }
+
+    public int getInvitationCount() {
+        return invitationCount;
+    }
+
+    public void setInvitationCount(int invitationCount) {
+        this.invitationCount = invitationCount;
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,6 +54,46 @@ public class OrganizerEmployeeController {
         );
         OrganizerEmployeeResponse created = organizerStaffService.createEmployee(organizer, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PutMapping("/employees/{staffId}")
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public ResponseEntity<OrganizerEmployeeResponse> updateEmployee(
+            Authentication authentication,
+            @PathVariable UUID staffId,
+            @Valid @RequestBody UpdateEmployeeRequest request
+    ) {
+        User organizer = identityService.syncAndValidateUser(
+                (Jwt) authentication.getPrincipal(),
+                authentication.getAuthorities()
+        );
+        return ResponseEntity.ok(organizerStaffService.updateEmployee(organizer, staffId, request));
+    }
+
+    @PostMapping("/employees/{staffId}/deactivate")
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public ResponseEntity<OrganizerEmployeeResponse> deactivateEmployee(
+            Authentication authentication,
+            @PathVariable UUID staffId
+    ) {
+        User organizer = identityService.syncAndValidateUser(
+                (Jwt) authentication.getPrincipal(),
+                authentication.getAuthorities()
+        );
+        return ResponseEntity.ok(organizerStaffService.deactivateEmployee(organizer, staffId));
+    }
+
+    @PostMapping("/employees/{staffId}/invite")
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public ResponseEntity<OrganizerEmployeeResponse> inviteEmployee(
+            Authentication authentication,
+            @PathVariable UUID staffId
+    ) {
+        User organizer = identityService.syncAndValidateUser(
+                (Jwt) authentication.getPrincipal(),
+                authentication.getAuthorities()
+        );
+        return ResponseEntity.ok(organizerStaffService.resendInvite(organizer, staffId));
     }
 
     @PatchMapping("/employees/{staffId}/status")

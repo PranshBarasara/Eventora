@@ -61,7 +61,13 @@ public class IdentityService {
         final String resolvedName = fullName;
 
         User user = userRepository.findByOidcSubject(subject)
-                .orElseGet(() -> new User(UUID.randomUUID(), subject, resolvedEmail, resolvedName, UserStatus.ACTIVE));
+                .orElseGet(() -> userRepository.findByEmailIgnoreCase(resolvedEmail)
+                        .filter(existing -> existing.getOidcSubject().startsWith("pending:"))
+                        .map(existing -> {
+                            existing.setOidcSubject(subject);
+                            return existing;
+                        })
+                        .orElseGet(() -> new User(UUID.randomUUID(), subject, resolvedEmail, resolvedName, UserStatus.ACTIVE)));
 
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new ForbiddenOperationException("Account is " + user.getStatus().name().toLowerCase());

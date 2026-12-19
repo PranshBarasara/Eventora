@@ -12,6 +12,8 @@ public record OrganizerEmployeeResponse(
         String fullName,
         StaffStatus status,
         List<String> permissions,
+        Instant invitationSentAt,
+        int invitationCount,
         Instant createdAt,
         Instant updatedAt
 ) {
