@@ -1,3 +1,6 @@
+**/application-local.properties
+.env
+
 node_modules/
 dist/
 build/
@@ -15,3 +18,4 @@ Thumbs.db
 coverage/
 playwright-report/
 test-results/
+

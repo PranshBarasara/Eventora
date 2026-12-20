@@ -16,8 +16,9 @@ export function HomePage() {
               Find your next unforgettable experience.
             </h1>
             <p className="mt-3 text-base text-slate-600">
-              Discover verified events and book tickets seamlessly without creating an account.
-              Organizers and platform administrators sign in securely via Keycloak OIDC.
+              Browse events from verified organizers and book your tickets in just a few
+              clicks, with no account needed. Event organizers and their teams manage
+              everything from one secure portal.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -48,7 +49,8 @@ export function HomePage() {
             <ShieldCheck className="h-6 w-6 text-indigo-600" />
             <h2 className="mt-3 text-base font-semibold text-slate-900">Verified Organizers</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Organizers and staff authenticate with OIDC PKCE and strict role-based scoping.
+              Every organizer is verified before going live, and team members only see
+              what their role allows.
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-6">
