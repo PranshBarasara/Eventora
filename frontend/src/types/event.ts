@@ -77,10 +77,78 @@ export interface OrganizerEvent {
   initialTicketSetup: string | null;
   registrationRequirements: string | null;
   status: EventStatus;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  publishedAt: string | null;
+  latestReviewNotes: string | null;
   media: EventMedia[];
   documents: EventDocument[];
   createdAt: string;
   updatedAt: string;
+}
+
+export type EventReviewAction =
+  | "SUBMITTED"
+  | "RESUBMITTED"
+  | "APPROVED"
+  | "PUBLISHED"
+  | "REJECTED"
+  | "CHANGES_REQUESTED";
+
+export interface EventReview {
+  id: string;
+  eventId: string;
+  actorUserId: string;
+  actorName: string;
+  actorEmail: string;
+  action: EventReviewAction;
+  reason: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface AdminEventReviewQueueItem {
+  eventId: string;
+  title: string;
+  slug: string;
+  organizerId: string;
+  organizerName: string;
+  categoryName: string;
+  eventTypeName: string;
+  customEventTypeLabel: string | null;
+  city: string;
+  country: string;
+  startAt: string;
+  status: EventStatus;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  publishedAt: string | null;
+}
+
+export interface AdminReviewDashboardSummary {
+  pendingReviewCount: number;
+  approvedCount: number;
+  publishedCount: number;
+  rejectedCount: number;
+  changesRequestedCount: number;
+  events: AdminEventReviewQueueItem[];
+}
+
+export interface AdminEventReviewDetail {
+  event: OrganizerEvent;
+  organizerUserId: string;
+  organizerEmail: string;
+  organizerPhone: string;
+  organizerCity: string;
+  organizerCountry: string;
+  organizerStatus: string;
+  reviewHistory: EventReview[];
+}
+
+export interface ReviewDecisionPayload {
+  reason?: string;
+  notes?: string;
+  publishImmediately?: boolean;
 }
 
 export interface SaveEventPayload {

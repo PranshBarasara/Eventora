@@ -1,5 +1,6 @@
 package com.eventora.event;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,4 +12,7 @@ public interface EventRepository extends JpaRepository<Event, UUID>, JpaSpecific
     Optional<Event> findByIdAndOrganizerId(UUID id, UUID organizerId);
     Optional<Event> findBySlugAndStatus(String slug, EventStatus status);
     boolean existsBySlug(String slug);
+    List<Event> findAllByStatusInOrderBySubmittedAtDescUpdatedAtDesc(Collection<EventStatus> statuses);
+    List<Event> findAllByStatusOrderBySubmittedAtDescUpdatedAtDesc(EventStatus status);
+    long countByStatus(EventStatus status);
 }

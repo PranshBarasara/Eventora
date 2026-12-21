@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../features/auth/AuthContext";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { AdminEventReviewDetailPage } from "../pages/admin/AdminEventReviewDetailPage";
 import { OrganizerDashboardPage } from "../pages/organizer/OrganizerDashboardPage";
 import { OrganizerDocumentsPage } from "../pages/organizer/OrganizerDocumentsPage";
 import { OrganizerEventDetailPage } from "../pages/organizer/OrganizerEventDetailPage";
@@ -49,6 +50,8 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
         <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/events/review" element={<AdminDashboardPage />} />
+        <Route path="/admin/events/:id/review" element={<AdminEventReviewDetailPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

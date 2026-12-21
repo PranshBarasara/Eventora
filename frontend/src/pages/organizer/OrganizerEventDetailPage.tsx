@@ -10,6 +10,8 @@ import {
   duplicateOrganizerEvent,
   fetchOrganizerEventMediaBlobUrl,
   getOrganizerEvent,
+  getOrganizerEventReviews,
+  resubmitOrganizerEvent,
   submitOrganizerEventForReview
 } from "../../services/eventService";
 
@@ -25,7 +27,14 @@ export function OrganizerEventDetailPage() {
     enabled: Boolean(id)
   });
 
+  const reviewsQuery = useQuery({
+    queryKey: ["organizer-event-reviews", id],
+    queryFn: () => getOrganizerEventReviews(id!),
+    enabled: Boolean(id)
+  });
+
   const event = eventQuery.data;
+  const reviews = reviewsQuery.data ?? [];
 
   useEffect(() => {
     let activeUrl: string | null = null;
@@ -46,9 +55,13 @@ export function OrganizerEventDetailPage() {
   }, [event]);
 
   const submitMutation = useMutation({
-    mutationFn: submitOrganizerEventForReview,
+    mutationFn: () =>
+      event?.status === "CHANGES_REQUESTED"
+        ? resubmitOrganizerEvent(event.id)
+        : submitOrganizerEventForReview(event!.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["organizer-event", id] });
+      queryClient.invalidateQueries({ queryKey: ["organizer-event-reviews", id] });
       queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
     }
   });
@@ -114,11 +127,11 @@ export function OrganizerEventDetailPage() {
             {canSubmit && (
               <button
                 type="button"
-                onClick={() => submitMutation.mutate(event.id)}
+                onClick={() => submitMutation.mutate()}
                 className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
               >
                 <Send className="h-3.5 w-3.5" />
-                Submit for Review
+                {event.status === "CHANGES_REQUESTED" ? "Resubmit for Review" : "Submit for Review"}
               </button>
             )}
             {event.status === "DRAFT" && (
@@ -149,6 +162,24 @@ export function OrganizerEventDetailPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          {(event.status === "CHANGES_REQUESTED" || event.status === "REJECTED") &&
+            event.latestReviewNotes && (
+              <div
+                className={`rounded-lg border p-4 text-sm ${
+                  event.status === "REJECTED"
+                    ? "border-red-200 bg-red-50 text-red-900"
+                    : "border-amber-200 bg-amber-50 text-amber-900"
+                }`}
+              >
+                <div className="font-semibold">
+                  {event.status === "REJECTED"
+                    ? "Event Rejected — Admin Feedback"
+                    : "Changes Requested by Admin"}
+                </div>
+                <p className="mt-1 whitespace-pre-line">{event.latestReviewNotes}</p>
+              </div>
+            )}
+
           <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
             {posterUrl && (
               <img
@@ -223,6 +254,29 @@ export function OrganizerEventDetailPage() {
                       <Download className="h-3.5 w-3.5" />
                       Download
                     </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {reviews.length > 0 && (
+            <div className="rounded-lg border border-slate-200 bg-white p-6">
+              <h2 className="text-sm font-semibold text-slate-900 mb-3">Review History</h2>
+              <ul className="space-y-2.5">
+                {reviews.map((rev) => (
+                  <li
+                    key={rev.id}
+                    className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-900">{rev.action}</span>
+                      <span className="text-slate-500">
+                        {new Date(rev.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                    {rev.reason && <div className="mt-1 text-slate-800">{rev.reason}</div>}
+                    {rev.notes && <div className="mt-0.5 text-slate-600">{rev.notes}</div>}
                   </li>
                 ))}
               </ul>

@@ -4,6 +4,7 @@ import type {
   EventDocument,
   EventMedia,
   EventMediaType,
+  EventReview,
   EventType,
   OrganizerEvent,
   PageResponse,
@@ -96,6 +97,24 @@ export async function duplicateOrganizerEvent(eventId: string): Promise<Organize
 export async function submitOrganizerEventForReview(eventId: string): Promise<OrganizerEvent> {
   const { data } = await apiClient.post<OrganizerEvent>(
     `/api/v1/organizer/events/${eventId}/submit`
+  );
+  return data;
+}
+
+export async function resubmitOrganizerEvent(
+  eventId: string,
+  notes?: string
+): Promise<OrganizerEvent> {
+  const { data } = await apiClient.post<OrganizerEvent>(
+    `/api/v1/organizer/events/${eventId}/resubmit`,
+    { notes }
+  );
+  return data;
+}
+
+export async function getOrganizerEventReviews(eventId: string): Promise<EventReview[]> {
+  const { data } = await apiClient.get<EventReview[]>(
+    `/api/v1/organizer/events/${eventId}/reviews`
   );
   return data;
 }

@@ -97,6 +97,18 @@ public class Event {
     @Column(nullable = false, length = 32)
     private EventStatus status;
 
+    @Column(name = "submitted_at")
+    private Instant submittedAt;
+
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
+
+    @Column(name = "published_at")
+    private Instant publishedAt;
+
+    @Column(name = "latest_review_notes", columnDefinition = "TEXT")
+    private String latestReviewNotes;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -309,6 +321,38 @@ public class Event {
 
     public void setStatus(EventStatus status) {
         this.status = status;
+    }
+
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public void setSubmittedAt(Instant submittedAt) {
+        this.submittedAt = submittedAt;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(Instant reviewedAt) {
+        this.reviewedAt = reviewedAt;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(Instant publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public String getLatestReviewNotes() {
+        return latestReviewNotes;
+    }
+
+    public void setLatestReviewNotes(String latestReviewNotes) {
+        this.latestReviewNotes = latestReviewNotes;
     }
 
     public Instant getCreatedAt() {

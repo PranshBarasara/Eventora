@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import type { User, UserManager } from "oidc-client-ts";
 import { MemoryRouter } from "react-router-dom";
@@ -106,19 +107,36 @@ describe("Phase 1 Auth & Routing", () => {
       createdAt: "2026-01-01T00:00:00Z"
     };
 
-    vi.spyOn(apiClient, "get").mockResolvedValueOnce({ data: adminProfile });
+    vi.spyOn(apiClient, "get")
+      .mockResolvedValueOnce({ data: adminProfile })
+      .mockResolvedValueOnce({
+        data: {
+          pendingReviewCount: 0,
+          approvedCount: 0,
+          publishedCount: 0,
+          rejectedCount: 0,
+          changesRequestedCount: 0,
+          events: []
+        }
+      });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } }
+    });
 
     render(
-      <MemoryRouter initialEntries={["/admin"]}>
-        <AuthProvider managerOverride={manager}>
-          <AppRoutes />
-        </AuthProvider>
-      </MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={["/admin"]}>
+          <AuthProvider managerOverride={manager}>
+            <AppRoutes />
+          </AuthProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Platform Administration/i)).toBeInTheDocument();
-      expect(screen.getByText(/Administrator Access Verified/i)).toBeInTheDocument();
+      expect(screen.getByText(/Event Verification & Review/i)).toBeInTheDocument();
+      expect(screen.getByText(/Signed in as Alex Admin/i)).toBeInTheDocument();
     });
   });
 });

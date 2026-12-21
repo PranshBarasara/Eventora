@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,7 @@ public class EventService {
     private final EventDocumentRepository documentRepository;
     private final OrganizerProfileService organizerProfileService;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public EventService(
             EventRepository eventRepository,
@@ -47,7 +49,8 @@ public class EventService {
             EventMediaRepository mediaRepository,
             EventDocumentRepository documentRepository,
             OrganizerProfileService organizerProfileService,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.eventRepository = eventRepository;
         this.categoryRepository = categoryRepository;
@@ -56,6 +59,7 @@ public class EventService {
         this.documentRepository = documentRepository;
         this.organizerProfileService = organizerProfileService;
         this.objectMapper = objectMapper;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -158,7 +162,10 @@ public class EventService {
         }
 
         event.setStatus(EventStatus.PENDING_REVIEW);
-        return toResponse(eventRepository.save(event));
+        event.setSubmittedAt(java.time.Instant.now());
+        Event saved = eventRepository.save(event);
+        eventPublisher.publishEvent(new EventSubmittedApplicationEvent(saved.getId(), user.getId()));
+        return toResponse(saved);
     }
 
     public Event requireOwnedEvent(User user, UUID eventId) {
@@ -222,6 +229,10 @@ public class EventService {
                 event.getInitialTicketSetup(),
                 event.getRegistrationRequirements(),
                 event.getStatus(),
+                event.getSubmittedAt(),
+                event.getReviewedAt(),
+                event.getPublishedAt(),
+                event.getLatestReviewNotes(),
                 media,
                 documents,
                 event.getCreatedAt(),
