@@ -22,17 +22,17 @@ export function HomePage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                to="/login"
+                to="/events"
                 className="rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              >
+                Discover Events
+              </Link>
+              <Link
+                to="/login"
+                className="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Organizer &amp; Admin Portal
               </Link>
-              <a
-                href="#how-it-works"
-                className="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                How EVENTORA Works
-              </a>
             </div>
           </div>
         </section>

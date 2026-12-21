@@ -14,7 +14,7 @@ export function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-6 text-sm font-medium text-slate-700">
-          <Link to="/" className="hover:text-indigo-600 transition-colors">
+          <Link to="/events" className="hover:text-indigo-600 transition-colors">
             Discover Events
           </Link>
 

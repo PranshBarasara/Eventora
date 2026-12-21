@@ -30,14 +30,19 @@ export function statusToTone(status: string): BadgeTone {
   switch (status) {
     case "ACTIVE":
     case "APPROVED":
+    case "PUBLISHED":
+    case "COMPLETED":
       return "success";
     case "PENDING":
     case "PENDING_REVIEW":
+    case "CHANGES_REQUESTED":
       return "warning";
     case "REJECTED":
     case "SUSPENDED":
     case "REVOKED":
+    case "CANCELLED":
       return "danger";
+    case "DRAFT":
     default:
       return "neutral";
   }
