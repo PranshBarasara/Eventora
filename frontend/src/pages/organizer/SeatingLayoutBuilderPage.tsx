@@ -35,8 +35,9 @@ export function SeatingLayoutBuilderPage() {
 
   // Custom rows inputs
   const [customSectionName, setCustomSectionName] = useState("Main Auditorium");
+  const [customBlockedLabels, setCustomBlockedLabels] = useState("");
   const [customRows, setCustomRows] = useState<CustomRowInput[]>([
-    { rowLabel: "A", seatCount: 12, seatCategory: "VIP", accessibleSeatNumbers: [1, 2] },
+    { rowLabel: "A", seatCount: 12, seatCategory: "VIP" },
     { rowLabel: "B", seatCount: 15, seatCategory: "STANDARD" },
     { rowLabel: "C", seatCount: 10, seatCategory: "STANDARD" }
   ]);
@@ -96,44 +97,102 @@ export function SeatingLayoutBuilderPage() {
   });
 
   const generateGridMutation = useMutation({
-    mutationFn: () =>
-      generateGridLayout(activeLayout!.id, {
+    mutationFn: () => {
+      const rows = Number(rowCount);
+      const cols = Number(columnsPerRow);
+      const blockedList = blockedLabels
+        .split(",")
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
+
+      const validSeatLabels = new Set<string>();
+      for (let r = 0; r < rows; r++) {
+        let n = r;
+        let rowLabel = "";
+        do {
+          rowLabel = String.fromCharCode(65 + (n % 26)) + rowLabel;
+          n = Math.floor(n / 26) - 1;
+        } while (n >= 0);
+        for (let c = 1; c <= cols; c++) {
+          validSeatLabels.add(`${rowLabel}${c}`);
+        }
+      }
+
+      const invalidLabels = blockedList.filter((label) => !validSeatLabels.has(label));
+      if (invalidLabels.length > 0) {
+        throw new Error(`Invalid blocked seat label(s): ${invalidLabels.join(", ")}`);
+      }
+
+      return generateGridLayout(activeLayout!.id, {
         sectionName: gridSectionName.trim() || "Main Floor",
-        rowCount: Number(rowCount),
-        columnsPerRow: Number(columnsPerRow),
+        rowCount: rows,
+        columnsPerRow: cols,
         seatCategory: "STANDARD",
-        blockedSeatLabels: blockedLabels
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      }),
+        blockedSeatLabels: blockedList
+      });
+    },
     onSuccess: () => {
       setError(null);
       setNotice("Standard grid seats generated.");
       invalidateLayouts();
     },
     onError: (err: unknown) => {
+      setNotice(null);
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
           "Unable to generate grid."
       );
     }
   });
 
   const saveCustomRowsMutation = useMutation({
-    mutationFn: () =>
-      saveCustomRowsLayout(activeLayout!.id, {
+    mutationFn: () => {
+      const blockedList = customBlockedLabels
+        .split(",")
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
+      const validSeatLabels = new Set<string>();
+      for (const row of customRows) {
+        const prefix = row.rowLabel.trim().toUpperCase();
+        for (let num = 1; num <= row.seatCount; num++) {
+          validSeatLabels.add(`${prefix}${num}`);
+        }
+      }
+      const invalidLabels = blockedList.filter((label) => !validSeatLabels.has(label));
+      if (invalidLabels.length > 0) {
+        throw new Error(`Invalid blocked seat label(s): ${invalidLabels.join(", ")}`);
+      }
+
+      const blockedSet = new Set(blockedList);
+      const rowsWithBlocked = customRows.map((row) => {
+        const prefix = row.rowLabel.trim().toUpperCase();
+        const blockedSeatNumbers: number[] = [];
+        for (let num = 1; num <= row.seatCount; num++) {
+          if (blockedSet.has(`${prefix}${num}`)) {
+            blockedSeatNumbers.push(num);
+          }
+        }
+        return {
+          ...row,
+          blockedSeatNumbers
+        };
+      });
+      return saveCustomRowsLayout(activeLayout!.id, {
         stageLabel: stageLabel.trim() || "STAGE",
-        sections: [{ name: customSectionName.trim() || "Main Section", rows: customRows }]
-      }),
+        sections: [{ name: customSectionName.trim() || "Main Section", rows: rowsWithBlocked }]
+      });
+    },
     onSuccess: () => {
       setError(null);
       setNotice("Custom row layout saved.");
       invalidateLayouts();
     },
     onError: (err: unknown) => {
+      setNotice(null);
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          (err instanceof Error ? err.message : null) ||
           "Unable to save custom rows."
       );
     }
@@ -462,6 +521,13 @@ export function SeatingLayoutBuilderPage() {
                           </div>
                         ))}
                       </div>
+                      <input
+                        type="text"
+                        value={customBlockedLabels}
+                        onChange={(e) => setCustomBlockedLabels(e.target.value)}
+                        placeholder="Blocked seat labels (e.g. A1, B5)"
+                        className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      />
                       <button
                         type="button"
                         onClick={() => saveCustomRowsMutation.mutate()}
