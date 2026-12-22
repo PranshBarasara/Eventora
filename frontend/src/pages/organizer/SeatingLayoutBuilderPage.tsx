@@ -32,7 +32,6 @@ export function SeatingLayoutBuilderPage() {
   const [rowCount, setRowCount] = useState("5");
   const [columnsPerRow, setColumnsPerRow] = useState("10");
   const [blockedLabels, setBlockedLabels] = useState("");
-  const [accessibleLabels, setAccessibleLabels] = useState("A1, A2");
 
   // Custom rows inputs
   const [customSectionName, setCustomSectionName] = useState("Main Auditorium");
@@ -104,10 +103,6 @@ export function SeatingLayoutBuilderPage() {
         columnsPerRow: Number(columnsPerRow),
         seatCategory: "STANDARD",
         blockedSeatLabels: blockedLabels
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        accessibleSeatLabels: accessibleLabels
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean)
@@ -359,20 +354,13 @@ export function SeatingLayoutBuilderPage() {
                           className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
                         />
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          value={accessibleLabels}
-                          onChange={(e) => setAccessibleLabels(e.target.value)}
-                          placeholder="Accessible seat labels (e.g. A1, A2)"
-                          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
-                        />
+                      <div>
                         <input
                           type="text"
                           value={blockedLabels}
                           onChange={(e) => setBlockedLabels(e.target.value)}
                           placeholder="Blocked seat labels (e.g. C5, C6)"
-                          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                          className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
                         />
                       </div>
                       <button
