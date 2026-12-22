@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarDays,
   FileText,
+  Grid3x3,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -16,6 +17,7 @@ import { BrandLogo } from "../components/BrandLogo";
 const organizerNavItems = [
   { to: "/organizer", label: "Overview", icon: LayoutDashboard, ownerOnly: false },
   { to: "/organizer/events", label: "Events", icon: CalendarDays, ownerOnly: true },
+  { to: "/organizer/venues", label: "Venues & Seating", icon: Grid3x3, ownerOnly: true },
   { to: "/organizer/profile", label: "Organization Profile", icon: Building2, ownerOnly: true },
   { to: "/organizer/documents", label: "Verification Documents", icon: FileText, ownerOnly: true },
   { to: "/organizer/team", label: "Team & Staff", icon: Users, ownerOnly: true }

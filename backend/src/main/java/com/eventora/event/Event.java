@@ -109,6 +109,12 @@ public class Event {
     @Column(name = "latest_review_notes", columnDefinition = "TEXT")
     private String latestReviewNotes;
 
+    @Column(name = "venue_id")
+    private UUID venueId;
+
+    @Column(name = "seating_layout_id")
+    private UUID seatingLayoutId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -353,6 +359,22 @@ public class Event {
 
     public void setLatestReviewNotes(String latestReviewNotes) {
         this.latestReviewNotes = latestReviewNotes;
+    }
+
+    public UUID getVenueId() {
+        return venueId;
+    }
+
+    public void setVenueId(UUID venueId) {
+        this.venueId = venueId;
+    }
+
+    public UUID getSeatingLayoutId() {
+        return seatingLayoutId;
+    }
+
+    public void setSeatingLayoutId(UUID seatingLayoutId) {
+        this.seatingLayoutId = seatingLayoutId;
     }
 
     public Instant getCreatedAt() {

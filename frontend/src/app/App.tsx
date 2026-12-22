@@ -12,6 +12,8 @@ import { OrganizerEventsPage } from "../pages/organizer/OrganizerEventsPage";
 import { OrganizerOnboardingPage } from "../pages/organizer/OrganizerOnboardingPage";
 import { OrganizerProfilePage } from "../pages/organizer/OrganizerProfilePage";
 import { OrganizerTeamPage } from "../pages/organizer/OrganizerTeamPage";
+import { OrganizerVenuesPage } from "../pages/organizer/OrganizerVenuesPage";
+import { SeatingLayoutBuilderPage } from "../pages/organizer/SeatingLayoutBuilderPage";
 import { AccessDeniedPage } from "../pages/public/AccessDeniedPage";
 import { AuthCallbackPage } from "../pages/public/AuthCallbackPage";
 import { HomePage } from "../pages/public/HomePage";
@@ -46,6 +48,8 @@ export function AppRoutes() {
         <Route path="/organizer/events/create" element={<OrganizerEventFormPage />} />
         <Route path="/organizer/events/:id" element={<OrganizerEventDetailPage />} />
         <Route path="/organizer/events/:id/edit" element={<OrganizerEventFormPage />} />
+        <Route path="/organizer/venues" element={<OrganizerVenuesPage />} />
+        <Route path="/organizer/venues/:venueId/layouts" element={<SeatingLayoutBuilderPage />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

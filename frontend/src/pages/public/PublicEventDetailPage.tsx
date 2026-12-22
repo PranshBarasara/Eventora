@@ -2,7 +2,9 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Building2, Calendar, Globe, MapPin, Ticket } from "lucide-react";
 import { Navbar } from "../../components/Navbar";
+import { SeatMapPreview } from "../../components/SeatMapPreview";
 import { getPublicEventBySlug, getPublicEventMediaUrl } from "../../services/eventService";
+import { getPublicEventSeating } from "../../services/venueService";
 
 export function PublicEventDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -14,6 +16,13 @@ export function PublicEventDetailPage() {
   });
 
   const event = eventQuery.data;
+
+  const seatingQuery = useQuery({
+    queryKey: ["public-event-seating", event?.id],
+    queryFn: () => getPublicEventSeating(event!.id),
+    enabled: Boolean(event?.id && event.seatingMode !== "GENERAL_ADMISSION")
+  });
+
   const poster = event?.media.find((m) => m.mediaType === "POSTER");
 
   return (
@@ -135,6 +144,16 @@ export function PublicEventDetailPage() {
                     Public Verified Listing
                   </div>
                 </div>
+
+                {seatingQuery.data?.layout && (
+                  <div className="space-y-2 pt-2">
+                    <h2 className="text-base font-semibold text-slate-900">
+                      Venue Seating Map ({seatingQuery.data.layout.name} v
+                      {seatingQuery.data.layout.versionNumber})
+                    </h2>
+                    <SeatMapPreview layout={seatingQuery.data.layout} />
+                  </div>
+                )}
               </div>
             </div>
           </div>
