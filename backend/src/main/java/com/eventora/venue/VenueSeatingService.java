@@ -164,6 +164,7 @@ public class VenueSeatingService {
 
         List<SeatingLayoutRow> rowsToSave = new ArrayList<>();
         List<Seat> seatsToSave = new ArrayList<>();
+        Set<String> generatedLabels = new HashSet<>();
 
         for (int r = 0; r < request.rowCount(); r++) {
             String rowLabel = indexToRowLabel(r);
@@ -179,8 +180,10 @@ public class VenueSeatingService {
 
             for (int c = 1; c <= request.columnsPerRow(); c++) {
                 String seatLabel = rowLabel + c;
-                boolean blocked = blockedSet.contains(seatLabel.toUpperCase());
-                boolean accessible = accessibleSet.contains(seatLabel.toUpperCase());
+                String upperLabel = seatLabel.toUpperCase();
+                generatedLabels.add(upperLabel);
+                boolean blocked = blockedSet.contains(upperLabel);
+                boolean accessible = accessibleSet.contains(upperLabel);
                 seatsToSave.add(new Seat(
                         UUID.randomUUID(),
                         layout,
@@ -194,6 +197,28 @@ public class VenueSeatingService {
                         false
                 ));
             }
+        }
+
+        List<String> invalidBlocked = blockedSet.stream()
+                .filter(label -> !generatedLabels.contains(label))
+                .sorted()
+                .toList();
+        if (!invalidBlocked.isEmpty()) {
+            throw new BusinessException(
+                    "Invalid blocked seat label(s): " + String.join(", ", invalidBlocked),
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
+        List<String> invalidAccessible = accessibleSet.stream()
+                .filter(label -> !generatedLabels.contains(label))
+                .sorted()
+                .toList();
+        if (!invalidAccessible.isEmpty()) {
+            throw new BusinessException(
+                    "Invalid accessible seat label(s): " + String.join(", ", invalidAccessible),
+                    HttpStatus.BAD_REQUEST
+            );
         }
 
         rowRepository.saveAll(rowsToSave);
@@ -270,6 +295,14 @@ public class VenueSeatingService {
                 Set<Integer> blockedNums = rowInput.blockedSeatNumbers() == null
                         ? Set.of()
                         : new HashSet<>(rowInput.blockedSeatNumbers());
+                for (Integer bNum : blockedNums) {
+                    if (bNum == null || bNum < 1 || bNum > rowInput.seatCount()) {
+                        throw new BusinessException(
+                                "Invalid blocked seat " + rowLabel + bNum + " (row " + rowLabel + " has seats 1 to " + rowInput.seatCount() + ")",
+                                HttpStatus.BAD_REQUEST
+                        );
+                    }
+                }
                 Set<Integer> accessibleNums = rowInput.accessibleSeatNumbers() == null
                         ? Set.of()
                         : new HashSet<>(rowInput.accessibleSeatNumbers());

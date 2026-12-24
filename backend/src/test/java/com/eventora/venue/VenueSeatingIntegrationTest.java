@@ -182,6 +182,24 @@ class VenueSeatingIntegrationTest {
                 .andExpect(jsonPath("$.totalSeats", is(12)))
                 .andExpect(jsonPath("$.sections[0].rows", hasSize(3)));
 
+        // Regenerating same layout with updated row count (4 rows x 5 cols = 20 seats) succeeds
+        mockMvc.perform(post("/api/v1/organizer/layouts/{id}/generate-grid", gridLayoutId)
+                        .header("Authorization", "Bearer " + orgAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new GenerateGridRequest("Floor", 4, 5, "STANDARD", List.of(), List.of()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalSeats", is(20)))
+                .andExpect(jsonPath("$.sections[0].rows", hasSize(4)));
+
+        // Invalid blocked seat label (B11 when row B only has 5 seats) returns 400 Bad Request
+        mockMvc.perform(post("/api/v1/organizer/layouts/{id}/generate-grid", gridLayoutId)
+                        .header("Authorization", "Bearer " + orgAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new GenerateGridRequest("Floor", 4, 5, "STANDARD", List.of("B11"), List.of()))))
+                .andExpect(status().isBadRequest());
+
         // Custom unequal rows layout (A=12, B=15, C=10 -> 37 seats)
         MvcResult customLayoutRes = mockMvc.perform(post("/api/v1/organizer/venues/{id}/layouts", venueId)
                         .header("Authorization", "Bearer " + orgAToken)
